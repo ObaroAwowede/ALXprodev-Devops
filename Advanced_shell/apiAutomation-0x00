@@ -4,9 +4,10 @@ tmp=$(mktemp)
 http_code=$(curl -w "%{http_code}" -o "$tmp" "$url" || echo "000")
 
 if [ "$http_code" -eq 200 ]; then
-    mv "$tmp" data.json
+    cp "$tmp" data.json
+    jq . "$tmp" > data.json && rm -f "$tmp"
     echo "200 OK -> data.json"
 else
-    mv "$tmp errors.txt"
+    mv "$tmp" errors.txt
     echo "HTTP $http_code -> errors.txt"
 fi
