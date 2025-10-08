@@ -1,0 +1,12 @@
+#!/bin/bash
+url="https://pokeapi.co/api/v2/pokemon/ivysaur/"
+tmp=$(mktemp)
+http_code=$(curl -w "%{http_code}" -o "$tmp" "$url" || echo "000")
+
+if [ "$http_code" -eq 200 ]; then
+    mv "$tmp" data.json
+    echo "200 OK -> data.json"
+else
+    mv "$tmp errors.txt"
+    echo "HTTP $http_code -> errors.txt"
+fi
