@@ -1,7 +1,9 @@
 # #!/bin/bash
 name=$(jq -r '.name' data.json)
-formatted_height=$(jq '.height' data.json) 
-formatted_weight=$(jq '.weight' data.json)
+height=$(jq '.height' data.json) 
+weight=$(jq '.weight' data.json)
 type=$(jq -r '.types.[0].type.name' data.json) 
 
-echo "$name is of type $type, weighs $weight kg, and is $height m tall."
+formatted_height=$(awk -v h="$height" 'BEGIN{printf "%.1f", h/10}')
+formatted_weight=$(awk -v w="$weight" 'BEGIN{printf "%.1f", w/10}' | sed 's/\.0$//')
+echo "$name is of type $type, weighs ${formatted_weight}kg, and is ${formatted_height}m tall."
