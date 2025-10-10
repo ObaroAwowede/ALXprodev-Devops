@@ -1,0 +1,18 @@
+#!/bin/bash
+url="https://pokeapi.co/api/v2/pokemon/"
+pokemon_array=(ivysaur bulbasaur venusaur squirtle charizard charmeleon)
+directory="pokemon_data"
+delay=2
+
+mkdir -p "$directory"
+for pokemon in "${pokemon_array[@]}"; do
+    echo "Fetching data for $pokemon ..."
+    if curl -sS --fail "${url}${pokemon}/" -o "${directory}/$pokemon.json"; then
+        echo "Saved data to $directory/$pokemon.json ✅"
+    else
+        echo "Failed to fetch $pokemon, logging errors in $directory/${pokemon}_error.txt"
+        curl -sS "${url}${pokemon}/" > "${directory}/${pokemon}_error.txt"
+    fi
+
+    sleep "$delay"
+done
