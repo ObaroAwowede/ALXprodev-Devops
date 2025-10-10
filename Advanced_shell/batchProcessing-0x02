@@ -3,13 +3,29 @@ url="https://pokeapi.co/api/v2/pokemon/"
 pokemon_array=(ivysaur bulbasaur venusaur charmeleon charmander)
 directory="pokemon_data"
 delay=2
+retries=3
 
 mkdir -p "$directory"
 for pokemon in "${pokemon_array[@]}"; do
     echo "Fetching data for $pokemon ..."
-    if curl -sS --fail "${url}${pokemon}/" -o "${directory}/$pokemon.json"; then
-        echo "Saved data to $directory/$pokemon.json ✅"
-    else
+    attempt=1
+    is_successful="False"
+    while [ $attempt -le $retries ]; do
+        if curl -sS --fail "${url}${pokemon}/" -o "${directory}/$pokemon.json"; then
+            echo "Saved data to $directory/$pokemon.json ✅"
+            is_successful="True"
+            break
+        else
+            echo "Attempt $attempt failed."
+            attempt=$((attempt + 1))
+
+            if [ $attempt -le $retries ]; then
+                sleep "$delay"
+            fi
+        fi
+    done
+
+    if [ "$is_successful" = "False" ]; then
         echo "Failed to fetch $pokemon, logging errors in $directory/${pokemon}_error.txt"
         curl -sS "${url}${pokemon}/" > "${directory}/${pokemon}_error.txt"
     fi
