@@ -1,6 +1,6 @@
 #!/bin/bash
 url="https://pokeapi.co/api/v2/pokemon/"
-pokemon_array=(ivysaur bulbasaur venusaur squirtle charizard charmeleon)
+pokemon_array=(ivysaur bulbasaur venusaur squirtle charizard charmeleon charmander)
 directory="pokemon_data"
 delay=2
 
