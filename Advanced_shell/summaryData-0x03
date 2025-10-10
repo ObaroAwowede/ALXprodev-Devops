@@ -1,0 +1,43 @@
+#!/bin/bash
+
+#here i'm getting the height, name and weight of each pokemon using jq
+bulba_name=$(jq -r '.name' pokemon_data/bulbasaur.json)
+bulba_height=$(jq -r '.height/10' pokemon_data/bulbasaur.json)
+bulba_weight=$(jq -r '.weight/10' pokemon_data/bulbasaur.json)
+
+charma_name=$(jq -r '.name' pokemon_data/charmander.json)
+charma_height=$(jq -r '.height/10' pokemon_data/charmander.json)
+charma_weight=$(jq -r '.weight/10' pokemon_data/charmander.json)
+
+charme_name=$(jq -r '.name' pokemon_data/charmeleon.json)
+charme_height=$(jq -r '.height/10' pokemon_data/charmeleon.json)
+charme_weight=$(jq -r '.weight/10' pokemon_data/charmeleon.json)
+
+ivy_name=$(jq -r '.name' pokemon_data/ivysaur.json)
+ivy_height=$(jq -r '.height/10' pokemon_data/ivysaur.json)
+ivy_weight=$(jq -r '.weight/10' pokemon_data/ivysaur.json)
+
+venus_name=$(jq -r '.name' pokemon_data/venusaur.json)
+venus_height=$(jq -r '.height/10' pokemon_data/venusaur.json)
+venus_weight=$(jq -r '.weight/10' pokemon_data/venusaur.json)
+
+# adding all the pokemons height and weight, using bc
+total_height=$(bc -l <<< "$bulba_height + $charma_height + $charme_height + $ivy_height + $venus_height")
+total_weight=$(bc -l <<< "$bulba_weight + $charma_weight + $charme_weight + $ivy_weight + $venus_weight")
+
+# calculating the average using awk, total number of pokemon is 5
+average_height=$(awk -v h="$total_height" 'BEGIN {printf "%.2f", h/5}')
+average_weight=$(awk -v w="$total_weight" 'BEGIN {printf "%.2f", w/5}')
+
+printf "Name,Height (m),Weight (kg)\n" > pokemon_report.csv
+printf "%s\n" "$bulba_name,$bulba_height,$bulba_weight" >> pokemon_report.csv
+printf "%s\n" "$charma_name,$charma_height,$charma_weight" >> pokemon_report.csv
+printf "%s\n" "$charme_name,$charme_height,$charme_weight" >> pokemon_report.csv
+printf "%s\n" "$ivy_name,$ivy_height,$ivy_weight" >> pokemon_report.csv
+printf "%s\n" "$venus_name,$venus_height,$venus_weight" >> pokemon_report.csv
+
+printf "%s\n" "Average Height: $average_height m" >> pokemon_report.csv
+printf "%s\n" "Average Weight: $average_weight kg" >> pokemon_report.csv
+
+
+echo "Pokemon report generated at: pokemon_report.csv"
