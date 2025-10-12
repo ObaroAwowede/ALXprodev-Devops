@@ -1,0 +1,23 @@
+#!/bin/bash
+url="https://pokeapi.co/api/v2/pokemon/"
+POKEMONS=(bulbasaur ivysaur venusaur charmander charmeleon)
+directory="pokemon_data"
+mkdir -p "$directory"
+
+pids=(); names=()
+for pokemon in "${POKEMONS[@]}"; do
+  (
+    if curl -sS --fail "${url}${pokemon}/" -o "${directory}/${pokemon}.json"; then
+      echo "$pokemon: saved ${directory}/${pokemon}.json ✅"
+    else
+      curl -sS "${url}${p}/" > "${directory}/${pokemon}_error.txt" || echo "no response" > "${directory}/${pokemon}_error.txt"
+      echo "$pokemon: FAILED (logged ${directory}/${pokemon}_error.txt)"
+    fi
+  ) &
+  pids+=("$!"); names+=("$pokemon")
+done
+for i in "${!pids[@]}"; do
+  wait "${pids[i]}" || true
+done
+
+echo "All fetches finished."
